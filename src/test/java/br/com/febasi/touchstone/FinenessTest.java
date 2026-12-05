@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -68,5 +69,13 @@ class FinenessTest {
     void ordersByFineness() {
         assertTrue(Fineness.ofKarats(14).compareTo(Fineness.ofKarats(18)) < 0);
         assertEquals(0, Fineness.parse("18K").compareTo(Fineness.ofPerMille(750)));
+    }
+
+    @Test
+    void fineGoldIsTheMassTimesTheFineness() {
+        assertEquals(0, new BigDecimal("7.5").compareTo(Fineness.ofKarats(18).fineGold(BigDecimal.TEN)));
+        assertEquals(0, new BigDecimal("2.925").compareTo(Fineness.ofPerMille(585).fineGold(new BigDecimal("5"))));
+        assertEquals(0, BigDecimal.ZERO.compareTo(Fineness.ofPerMille(0).fineGold(BigDecimal.ONE)));
+        assertThrows(IllegalArgumentException.class, () -> Fineness.PURE.fineGold(new BigDecimal("-1")));
     }
 }

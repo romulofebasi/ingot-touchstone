@@ -16,11 +16,13 @@ A touchstone is the dark stone assayers used to test the purity of gold.
 
 ```java
 import br.com.febasi.touchstone.Fineness;
+import java.math.BigDecimal;
 
 Fineness gold = Fineness.parse("18K");
 gold.perMille();       // 750
 gold.hallmark();       // "750"
 Fineness.ofPerMille(585).karatHallmark(); // "14K"
+gold.fineGold(new BigDecimal("10"));      // 7.5 (since 1.1.0)
 ```
 
 Then `ingot run`, `./gradlew build` or `mvn verify`, as

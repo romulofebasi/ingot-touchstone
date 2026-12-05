@@ -4,7 +4,9 @@
  */
 package br.com.febasi.touchstone;
 
+import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * The fineness of gold in parts per thousand (per mille), from 0 to 1000.
@@ -98,6 +100,21 @@ public record Fineness(int perMille) implements Comparable<Fineness> {
     /** The karat hallmark of the nearest whole karat: {@code "18K"}. */
     public String karatHallmark() {
         return nearestKarat() + "K";
+    }
+
+    /**
+     * The mass of pure gold in an item of this fineness: {@code mass * perMille / 1000}, in the
+     * unit of {@code mass}. 10 grams of 750 hold 7.5 grams of gold.
+     *
+     * @throws IllegalArgumentException when {@code mass} is negative
+     * @since 1.1.0
+     */
+    public BigDecimal fineGold(BigDecimal mass) {
+        Objects.requireNonNull(mass, "mass");
+        if (mass.signum() < 0) {
+            throw new IllegalArgumentException("mass must not be negative, got " + mass);
+        }
+        return mass.multiply(BigDecimal.valueOf(perMille)).movePointLeft(3).stripTrailingZeros();
     }
 
     @Override
